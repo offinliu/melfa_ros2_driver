@@ -48,6 +48,33 @@ namespace melfa_io_controllers
     // RCLCPP_INFO(rclcpp::get_logger("gpio_controller_load_prefix"), "robot_:  %s",robot_.c_str());
 
 
+    // Declare IO interface parameters (required in ROS 2 Jazzy)
+    try
+    {
+      auto_declare<std::vector<std::string>>("hand_io_state_interfaces", {});
+      auto_declare<std::vector<std::string>>("plc_link_io_state_interfaces", {});
+      auto_declare<std::vector<std::string>>("safety_io_state_interfaces", {});
+      auto_declare<std::vector<std::string>>("io_unit_state_interfaces", {});
+      auto_declare<std::vector<std::string>>("misc1_io_state_interfaces", {});
+      auto_declare<std::vector<std::string>>("misc2_io_state_interfaces", {});
+      auto_declare<std::vector<std::string>>("misc3_io_state_interfaces", {});
+      auto_declare<std::vector<std::string>>("misc_io_state_interfaces", {});
+
+      auto_declare<std::vector<std::string>>("hand_io_command_interfaces", {});
+      auto_declare<std::vector<std::string>>("plc_link_io_command_interfaces", {});
+      auto_declare<std::vector<std::string>>("safety_io_command_interfaces", {});
+      auto_declare<std::vector<std::string>>("io_unit_command_interfaces", {});
+      auto_declare<std::vector<std::string>>("misc1_io_command_interfaces", {});
+      auto_declare<std::vector<std::string>>("misc2_io_command_interfaces", {});
+      auto_declare<std::vector<std::string>>("misc3_io_command_interfaces", {});
+      auto_declare<std::vector<std::string>>("misc_io_command_interfaces", {});
+    }
+    catch (const std::exception &e)
+    {
+      fprintf(stderr, "Exception thrown during parameter declaration with message: %s \n", e.what());
+      return controller_interface::CallbackReturn::ERROR;
+    }
+
     return controller_interface::CallbackReturn::SUCCESS;
   }
 
@@ -253,8 +280,14 @@ namespace melfa_io_controllers
       configure_mode_srv_ = get_node()->create_service<melfa_msgs::srv::ModeConfigure>(
           "~/configure_mode", std::bind(&MelfaGPIOController::configControlMode, this, std::placeholders::_1, std::placeholders::_2));
     }
+    catch (const std::exception &e)
+    {
+      RCLCPP_ERROR(get_node()->get_logger(), "Exception in on_configure: %s", e.what());
+      return LifecycleNodeInterface::CallbackReturn::ERROR;
+    }
     catch (...)
     {
+      RCLCPP_ERROR(get_node()->get_logger(), "Unknown exception in on_configure");
       return LifecycleNodeInterface::CallbackReturn::ERROR;
     }
     return LifecycleNodeInterface::CallbackReturn::SUCCESS;
@@ -521,8 +554,14 @@ namespace melfa_io_controllers
       configure_gpio_srv_.reset();
       configure_mode_srv_.reset();
     }
+    catch (const std::exception &e)
+    {
+      RCLCPP_ERROR(get_node()->get_logger(), "Exception in on_deactivate: %s", e.what());
+      return LifecycleNodeInterface::CallbackReturn::ERROR;
+    }
     catch (...)
     {
+      RCLCPP_ERROR(get_node()->get_logger(), "Unknown exception in on_deactivate");
       return LifecycleNodeInterface::CallbackReturn::ERROR;
     }
     return LifecycleNodeInterface::CallbackReturn::SUCCESS;
