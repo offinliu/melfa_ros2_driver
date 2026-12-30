@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.8)
 project(melfa_io_controllers)
 
+# Default to C++17 (required for ROS 2 Jazzy)
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+endif()
+
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
@@ -9,9 +15,9 @@ endif()
 # find dependencies
 
 set(THIS_PACKAGE_INCLUDE_DEPENDS
+  ament_index_cpp
   controller_interface
   hardware_interface
-  pluginlib
   pluginlib
   rclcpp
   rclcpp_lifecycle
@@ -19,7 +25,6 @@ set(THIS_PACKAGE_INCLUDE_DEPENDS
   melfa_msgs
   lifecycle_msgs
   std_msgs
-  melfa_msgs
   yaml-cpp
 )
 
@@ -97,18 +102,6 @@ ament_export_include_directories(
 ament_export_libraries(
   ${PROJECT_NAME}
 )
-# ament_export_targets(export_melfa_io_controllers HAS_LIBRARY_TARGET)
 ament_export_dependencies(${THIS_PACKAGE_INCLUDE_DEPENDS})
-ament_export_include_directories(include)
-ament_export_libraries(${PROJECT_NAME})
-
-
-ament_export_include_directories(
-  include
-)
-
-ament_export_libraries(
-  ${PROJECT_NAME}
-)
 
 ament_package()

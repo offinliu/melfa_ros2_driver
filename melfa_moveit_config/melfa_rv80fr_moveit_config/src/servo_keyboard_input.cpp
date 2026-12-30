@@ -42,6 +42,7 @@
 #include <geometry_msgs/msg/twist_stamped.hpp>
 #include <control_msgs/msg/joint_jog.hpp>
 
+#include <cstring>
 #include <signal.h>
 #include <stdio.h>
 #include <termios.h>

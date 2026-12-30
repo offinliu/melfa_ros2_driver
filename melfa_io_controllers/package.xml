@@ -9,12 +9,18 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
+  <depend>ament_index_cpp</depend>
+  <depend>control_msgs</depend>
+  <depend>controller_interface</depend>
   <depend>hardware_interface</depend>
+  <depend>lifecycle_msgs</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_lifecycle</depend>
   <depend>ros2_control</depend>
   <depend>ros2_controllers</depend>
+  <depend>std_msgs</depend>
+  <depend>yaml_cpp_vendor</depend>
   <depend>melfa_msgs</depend>
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

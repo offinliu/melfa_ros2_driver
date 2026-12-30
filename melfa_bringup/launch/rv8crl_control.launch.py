@@ -18,7 +18,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, RegisterEventHandler, ExecuteProcess, IncludeLaunchDescription
 from launch.conditions import IfCondition, UnlessCondition
 from launch.event_handlers import OnProcessExit
-from launch.substitutions import Command, FindExecutable, LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import Command, FindExecutable, LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 
 from launch_ros.actions import Node
@@ -263,7 +263,7 @@ def generate_launch_description():
         package="controller_manager",
         executable="spawner",
         arguments=["gpio_controller", "-c", "/controller_manager"],
-        condition=UnlessCondition(use_fake_hardware) or UnlessCondition(use_sim),
+        condition=IfCondition(PythonExpression(["'", use_fake_hardware, "' == 'false' and '", use_sim, "' == 'false'"])),
     )
 
     forward_position_controller_spawner = Node(
@@ -318,7 +318,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             [FindPackageShare("ros_gz_sim"), "/launch/gz_sim.launch.py"]
         ),
-        launch_arguments={"gz_args":"-r-v 4 empty.sdf"}.items(),
+        launch_arguments={"gz_args": "-r -v 4 empty.sdf"}.items(),
         condition=IfCondition(use_sim),
     )
     # Make topics available in ROS 2

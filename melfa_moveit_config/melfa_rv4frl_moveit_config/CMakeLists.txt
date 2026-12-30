@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.22)
 project(melfa_rv4frl_moveit_config)
 
+# Default to C++17 (required for ROS 2 Jazzy)
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+  set(CMAKE_CXX_STANDARD_REQUIRED ON)
+endif()
+
 set(THIS_PACKAGE_INCLUDE_DEPENDS
   ament_cmake
   rclcpp
@@ -17,7 +23,6 @@ find_package(rclcpp_action REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 
 
-ament_package()
 
 install(DIRECTORY launch DESTINATION share/${PROJECT_NAME}
   PATTERN "setup_assistant.launch" EXCLUDE)
@@ -31,3 +36,5 @@ ament_target_dependencies(servo_keyboard_input  ${THIS_PACKAGE_INCLUDE_DEPENDS})
 install(TARGETS
   servo_keyboard_input
   DESTINATION lib/${PROJECT_NAME})
+
+ament_package()
