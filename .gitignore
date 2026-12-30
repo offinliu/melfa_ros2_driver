@@ -73,3 +73,6 @@ __pycache__/
 # Others
 Backup*/
 *bom.json
+agent_memory/
+.claude/
+.agents/
