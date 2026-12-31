@@ -94,7 +94,22 @@ if(BUILD_TESTING)
   # a copyright and license is added to all source files
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+
+  # Multi-robot mock GPIO integration test (two namespaced controller managers, one GPIO set each)
+  find_package(launch_testing_ament_cmake REQUIRED)
+  add_launch_test(test/test_multi_robot_gpio.py TIMEOUT 180)
 endif()
+
+# Mock multi-robot GPIO setup, usable with:
+#   ros2 launch melfa_io_controllers multi_robot_gpio.launch.py
+install(
+  DIRECTORY test/
+  DESTINATION share/${PROJECT_NAME}/test
+  FILES_MATCHING
+  PATTERN "*.launch.py"
+  PATTERN "*.xacro"
+  PATTERN "*.yaml"
+)
 
 ## EXPORTS
 ament_export_include_directories(
