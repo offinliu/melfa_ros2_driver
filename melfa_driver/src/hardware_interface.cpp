@@ -68,25 +68,24 @@ void MELFAPositionHardwareInterface::setIO(const std::vector<double>& io_command
 }
 
 hardware_interface::CallbackReturn
-MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareInfo& system_info)
+MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareComponentInterfaceParams& params)
 {
   /**
    * @brief Initialization method for MELFAPositionHardwareInterface class
    *
    * This function initializes IO data entities and validates hardware components
    *
-   * @param system_info hardware_info structure with data from robot description file.
+   * @param params Component parameters; params.hardware_info holds the data from the robot description file.
    * @returns CallbackReturn::SUCCESS if components and interfaces meets set expectations
    * @returns CallbackReturn::ERROR if component or interface doesn't meet set expectations
    *
    */
 
-  if (hardware_interface::SystemInterface::on_init(system_info) != hardware_interface::CallbackReturn::SUCCESS)
+  if (hardware_interface::SystemInterface::on_init(params) != hardware_interface::CallbackReturn::SUCCESS)
   {
     return hardware_interface::CallbackReturn::ERROR;
   }
 
-  info_ = system_info;
   execution_init_ = true;
 
   // Reading IO limits from hardware info structure for specific IO interfaces
@@ -102,8 +101,13 @@ MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareInfo& 
   // Reading user defined IO binary control mode and Melfa Controller type
   io_control_mode_ = info_.hardware_parameters["io_control_mode"];
   controller_type_ = info_.hardware_parameters["controller_type"];
+  if (controller_type_ != "R" && controller_type_ != "Q" && controller_type_ != "D")
+  {
+    RCLCPP_FATAL(get_logger(), "Invalid controller_type '%s'. Expected 'R', 'Q' or 'D'.", controller_type_.c_str());
+    return hardware_interface::CallbackReturn::ERROR;
+  }
   prefix_ = info_.hardware_parameters["prefix"];
-  RCLCPP_INFO(rclcpp::get_logger("MELFAPositionHardwareInterface"), "prefix_:  %s",prefix_.c_str());
+  RCLCPP_INFO(get_logger(), "prefix_:  %s",prefix_.c_str());
   hand_io_name.insert(0,prefix_);
   plc_link_io_name.insert(0,prefix_);
   safety_io_name.insert(0,prefix_);
@@ -123,7 +127,7 @@ MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareInfo& 
   {
     if (joint.command_interfaces.size() != 1)
     {
-      RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"),
+      RCLCPP_FATAL(get_logger(),
                    "Joint '%s' has %zu command interfaces found. 1 expected.", joint.name.c_str(),
                    joint.command_interfaces.size());
       return hardware_interface::CallbackReturn::ERROR;
@@ -131,7 +135,7 @@ MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareInfo& 
 
     if (joint.command_interfaces[0].name != hardware_interface::HW_IF_POSITION)
     {
-      RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"),
+      RCLCPP_FATAL(get_logger(),
                    "Joint '%s' have %s command interfaces found the command interface. '%s' expected.",
                    joint.name.c_str(), joint.command_interfaces[0].name.c_str(), hardware_interface::HW_IF_POSITION);
       return hardware_interface::CallbackReturn::ERROR;
@@ -139,7 +143,7 @@ MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareInfo& 
 
     if (joint.state_interfaces.size() != 1)
     {
-      RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"),
+      RCLCPP_FATAL(get_logger(),
                    "Joint '%s' has %zu state interface. 1 expected.", joint.name.c_str(),
                    joint.state_interfaces.size());
       return hardware_interface::CallbackReturn::ERROR;
@@ -147,7 +151,7 @@ MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareInfo& 
 
     if (joint.state_interfaces[0].name != hardware_interface::HW_IF_POSITION)
     {
-      RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"),
+      RCLCPP_FATAL(get_logger(),
                    "Joint '%s' have %s state interface as first state interface. '%s' expected.", joint.name.c_str(),
                    joint.state_interfaces[0].name.c_str(), hardware_interface::HW_IF_POSITION);
       return hardware_interface::CallbackReturn::ERROR;
@@ -157,8 +161,8 @@ MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareInfo& 
   // GPIO components, state and command interfaces validation
   if (info_.gpios.size() != 9)
   {
-    RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"),
-                 "MELFAPositionHardwareInterface has '%ld' GPIO components, '%d' expected.", info_.gpios.size(), 5);
+    RCLCPP_FATAL(get_logger(),
+                 "MELFAPositionHardwareInterface has '%zu' GPIO components, '%d' expected.", info_.gpios.size(), 9);
     return hardware_interface::CallbackReturn::ERROR;
   }
   for (const hardware_interface::ComponentInfo& gpios : info_.gpios)
@@ -167,14 +171,14 @@ MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareInfo& 
     {
       if (gpios.command_interfaces.size() != 1)
       {
-        RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"),
+        RCLCPP_FATAL(get_logger(),
                      "GPIO component %s has '%ld' command interfaces, '%d' expected, as it has no write permission.",
                      gpios.name.c_str(), gpios.command_interfaces.size(), 1);
         return hardware_interface::CallbackReturn::ERROR;
       }
       if (gpios.state_interfaces.size() != 1)
       {
-        RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"),
+        RCLCPP_FATAL(get_logger(),
                      "GPIO component %s has '%ld' state interfaces, '%d' expected.", gpios.name.c_str(),
                      gpios.state_interfaces.size(), 1);
         return hardware_interface::CallbackReturn::ERROR;
@@ -184,14 +188,14 @@ MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareInfo& 
     {
       if (gpios.command_interfaces.size() != 5)
       {
-        RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"),
+        RCLCPP_FATAL(get_logger(),
                      "GPIO component %s has '%ld' command interfaces, '%d' expected, as it has no write permission.",
                      gpios.name.c_str(), gpios.command_interfaces.size(), 5);
         return hardware_interface::CallbackReturn::ERROR;
       }
       if (gpios.state_interfaces.size() != 5)
       {
-        RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"),
+        RCLCPP_FATAL(get_logger(),
                      "GPIO component %s has '%ld' state interfaces, '%d' expected.", gpios.name.c_str(),
                      gpios.state_interfaces.size(), 5);
         return hardware_interface::CallbackReturn::ERROR;
@@ -202,7 +206,7 @@ MELFAPositionHardwareInterface::on_init(const hardware_interface::HardwareInfo& 
 }
 
 hardware_interface::CallbackReturn
-MELFAPositionHardwareInterface::on_activate(const rclcpp_lifecycle::State& previous_state)
+MELFAPositionHardwareInterface::on_activate(const rclcpp_lifecycle::State& /*previous_state*/)
 {
   /**
    * @brief Activation method for MELFAPositionHardwareInterface class
@@ -213,10 +217,10 @@ MELFAPositionHardwareInterface::on_activate(const rclcpp_lifecycle::State& previ
    * @returns CallbackReturn::SUCCESS if components and interfaces meets set expectations
    *
    */
-  RCLCPP_INFO(rclcpp::get_logger("MELFAPositionHardwareInterface"), "Starting ...please wait...");
+  RCLCPP_INFO(get_logger(), "Starting ...please wait...");
 
-  // Configure control cycle period
-  float control_cycle_period;
+  // Configure control cycle period (controller_type_ is validated in on_init)
+  float control_cycle_period = 3.5F;
   if (info_.hardware_parameters["controller_type"] == "R")
     control_cycle_period = 3.5F;
   if (info_.hardware_parameters["controller_type"] == "Q")
@@ -248,11 +252,11 @@ MELFAPositionHardwareInterface::on_activate(const rclcpp_lifecycle::State& previ
   // Initialize external control in robot controller.
   if (api_wrap_->WriteToRobot_init_() != 0)
   {
-    RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"), "ERROR: Enable to connect to robot.");
+    RCLCPP_FATAL(get_logger(), "ERROR: Enable to connect to robot.");
     return hardware_interface::CallbackReturn::ERROR;
   }
 
-  RCLCPP_INFO(rclcpp::get_logger("MELFAPositionHardwareInterface"), "System successfully started!");
+  RCLCPP_INFO(get_logger(), "System successfully started!");
 
   // Reads joint position state from rtexc API feedback packet
   joint_position_states_[0] = api_wrap_->fb_pack.jnt_EFB.j1;
@@ -354,14 +358,14 @@ MELFAPositionHardwareInterface::on_activate(const rclcpp_lifecycle::State& previ
 
   mode_io_command_[0] = std::bitset<7>(io_control_mode_).to_ulong();
 
-  RCLCPP_INFO(rclcpp::get_logger("MELFAPositionHardwareInterface"),
+  RCLCPP_INFO(get_logger(),
               "on_activate: Joint position commands set to current joint position states");
 
   return hardware_interface::CallbackReturn::SUCCESS;
 }
 
 hardware_interface::CallbackReturn
-MELFAPositionHardwareInterface::on_deactivate(const rclcpp_lifecycle::State& previous_state)
+MELFAPositionHardwareInterface::on_deactivate(const rclcpp_lifecycle::State& /*previous_state*/)
 {
   /**
    * @brief Deactivation method for MELFAPositionHardwareInterface class
@@ -375,18 +379,18 @@ MELFAPositionHardwareInterface::on_deactivate(const rclcpp_lifecycle::State& pre
    */
 
   // Sends End command to the Melfa controller API for terminating communication
-  RCLCPP_INFO(rclcpp::get_logger("MELFAPositionHardwareInterface"), "Stopping ...please wait...");
+  RCLCPP_INFO(get_logger(), "Stopping ...please wait...");
   api_wrap_->cmd_pack.cmd_type = MXT_CMD_END;
   int is_deactivated = api_wrap_->WriteToRobot_CMD_();
 
   if (is_deactivated == 0)
   {
-    RCLCPP_INFO(rclcpp::get_logger("MELFAPositionHardwareInterface"), "System successfully stopped!");
+    RCLCPP_INFO(get_logger(), "System successfully stopped!");
     return hardware_interface::CallbackReturn::SUCCESS;
   }
   else
   {
-    RCLCPP_INFO(rclcpp::get_logger("MELFAPositionHardwareInterface"), "Not able to stop system!!!");
+    RCLCPP_INFO(get_logger(), "Not able to stop system!!!");
     return hardware_interface::CallbackReturn::ERROR;
   }
 }
@@ -436,7 +440,7 @@ std::vector<hardware_interface::StateInterface> MELFAPositionHardwareInterface::
         {
           state_interfaces_.emplace_back(
               hardware_interface::StateInterface(info_.gpios.at(i).name, state_if.name, &interface_states[counter_++]));
-          RCLCPP_INFO(rclcpp::get_logger("MELFAPositionHardwareInterface"), "Added State Interface:  %s/%s",
+          RCLCPP_INFO(get_logger(), "Added State Interface:  %s/%s",
                       info_.gpios.at(i).name.c_str(), state_if.name.c_str());
         }
         break;
@@ -502,7 +506,7 @@ std::vector<hardware_interface::CommandInterface> MELFAPositionHardwareInterface
         {
           command_interfaces_.emplace_back(hardware_interface::CommandInterface(info_.gpios.at(i).name, command_if.name,
                                                                                 &interface_commands[counter_++]));
-          RCLCPP_INFO(rclcpp::get_logger("MELFAPositionHardwareInterface"), "Added Command Interface:  %s/%s",
+          RCLCPP_INFO(get_logger(), "Added Command Interface:  %s/%s",
                       info_.gpios.at(i).name.c_str(), command_if.name.c_str());
         }
         break;
@@ -524,8 +528,8 @@ std::vector<hardware_interface::CommandInterface> MELFAPositionHardwareInterface
   return command_interfaces_;
 }
 
-hardware_interface::return_type MELFAPositionHardwareInterface::read(const rclcpp::Time& time,
-                                                                     const rclcpp::Duration& period)
+hardware_interface::return_type MELFAPositionHardwareInterface::read(const rclcpp::Time& /*time*/,
+                                                                     const rclcpp::Duration& /*period*/)
 {
   /**
    * @brief Read method for MELFAPositionHardwareInterface class
@@ -544,12 +548,12 @@ hardware_interface::return_type MELFAPositionHardwareInterface::read(const rclcp
   {
     if (!api_wrap_->robot_status)
     {
-      RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"), "ERROR: Connection lost.");
+      RCLCPP_FATAL(get_logger(), "ERROR: Connection lost.");
       return hardware_interface::return_type::ERROR;
     }
     if (packet_lost_log!=0)
     {
-      RCLCPP_WARN(rclcpp::get_logger("MELFAPositionHardwareInterface"), "WARN: Packet lost. %d",
+      RCLCPP_WARN(get_logger(), "WARN: Packet lost. %d",
                 api_wrap_->packet_recv_lost);
     }
     
@@ -699,8 +703,8 @@ hardware_interface::return_type MELFAPositionHardwareInterface::read(const rclcp
   return hardware_interface::return_type::OK;
 }
 
-hardware_interface::return_type MELFAPositionHardwareInterface::write(const rclcpp::Time& time,
-                                                                      const rclcpp::Duration& period)
+hardware_interface::return_type MELFAPositionHardwareInterface::write(const rclcpp::Time& /*time*/,
+                                                                      const rclcpp::Duration& /*period*/)
 {
   /**
    * @brief Write method for MELFAPositionHardwareInterface class
@@ -813,17 +817,17 @@ hardware_interface::return_type MELFAPositionHardwareInterface::write(const rclc
     {
       if (!api_wrap_->robot_status)
       {
-        RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"), "ERROR: Connection lost.");
+        RCLCPP_FATAL(get_logger(), "ERROR: Connection lost.");
         return hardware_interface::return_type::ERROR;
       }
-      RCLCPP_WARN(rclcpp::get_logger("MELFAPositionHardwareInterface"), "ERROR: Command Fail.");
+      RCLCPP_WARN(get_logger(), "ERROR: Command Fail.");
       return hardware_interface::return_type::OK;
     }
       return hardware_interface::return_type::OK;
   }
   else
   {
-    RCLCPP_FATAL(rclcpp::get_logger("MELFAPositionHardwareInterface"), "ERROR: Connection lost.");
+    RCLCPP_FATAL(get_logger(), "ERROR: Connection lost.");
     return hardware_interface::return_type::ERROR;
   }
 }
