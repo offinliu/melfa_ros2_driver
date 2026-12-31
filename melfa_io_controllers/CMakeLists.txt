@@ -8,7 +8,7 @@ if(NOT CMAKE_CXX_STANDARD)
 endif()
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-Wall -Wextra -Wpedantic)
+  add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 endif()
 
 
@@ -24,6 +24,7 @@ set(THIS_PACKAGE_INCLUDE_DEPENDS
   control_msgs
   melfa_msgs
   lifecycle_msgs
+  realtime_tools
   std_msgs
   yaml-cpp
 )
