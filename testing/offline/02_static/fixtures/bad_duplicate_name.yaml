@@ -1,0 +1,4 @@
+# expect: Two robots are named
+robots:
+  - {name: rc1, model: rv4fr}
+  - {name: rc1, model: rv7frl}

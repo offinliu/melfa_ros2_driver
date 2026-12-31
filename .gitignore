@@ -74,5 +74,10 @@ __pycache__/
 Backup*/
 *bom.json
 agent_memory/
-.claude/
+# Claude Code: keep local state out, share the repo skills
+.claude/*
+!.claude/skills/
 .agents/
+# Test workspace: per-run results and per-machine settings
+testing/runs/
+testing/setup/local.env

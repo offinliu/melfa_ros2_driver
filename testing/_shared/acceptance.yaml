@@ -1,0 +1,34 @@
+# Acceptance thresholds - the one home for every pass/fail number.
+# The stage scripts read this file; contracts point here instead of repeating numbers.
+
+build:
+  # Packages that must build without a single compiler warning.
+  zero_warning_packages: [melfa_driver, melfa_io_controllers]
+
+controllers:
+  # Seconds to wait for a controller manager and its controllers after a launch.
+  startup_timeout: 40
+  gazebo_startup_timeout: 60
+
+tf:
+  # Allowed difference between a robot's base pose in TF and in the cell file / launch arguments.
+  position_tolerance: 0.001   # m
+  angle_tolerance: 0.001      # rad
+
+motion:
+  # Each joint is commanded this far from where it is; SCARA prismatic joints use the smaller step.
+  revolute_step: 0.2          # rad
+  prismatic_step: 0.02        # m
+  simulator_revolute_step: 0.05   # rad, smaller for RT ToolBox3 runs
+  move_time: 2.0              # s, trajectory duration
+  reached_tolerance: 0.02     # rad or m, after move_time + settle
+  settle_time: 2.0            # s
+  # Robots that were not commanded must stay within this of where they were.
+  still_tolerance: 0.001
+
+rt_toolbox3:
+  # Packet-lost warnings allowed while a stage runs. Tune after the first real simulator runs.
+  max_packet_lost_warnings: 20
+  # GPIO test pattern written to the hand outputs, then its inverse.
+  gpio_test_bitid: 900
+  gpio_test_pattern: 0xAA

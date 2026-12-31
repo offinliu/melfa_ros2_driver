@@ -1,0 +1,3 @@
+# expect: pose.xyz must be a list of 3 numbers
+robots:
+  - {name: rc1, model: rv4fr, pose: {xyz: [0, 0]}}

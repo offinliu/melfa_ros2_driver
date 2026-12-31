@@ -1,0 +1,3 @@
+# expect: supports controller_type D
+robots:
+  - {name: rc1, model: rv5as, hardware: {type: real, controller_type: R}}

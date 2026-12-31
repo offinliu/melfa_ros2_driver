@@ -1,0 +1,4 @@
+# expect: each real robot needs its own IP/port
+robots:
+  - {name: rc1, model: rv4fr, hardware: {type: real, ip: 10.0.0.5}}
+  - {name: rc2, model: rv4fr, hardware: {type: real, ip: 10.0.0.5}}

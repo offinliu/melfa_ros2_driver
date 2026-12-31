@@ -1,0 +1,4 @@
+# expect: same prefix
+robots:
+  - {name: rc1, model: rv4fr, prefix: a_}
+  - {name: rc2, model: rv4fr, prefix: a_}
