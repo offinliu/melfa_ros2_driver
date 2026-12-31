@@ -17,27 +17,43 @@ if problem:
     stage.result('simulator address', False, problem)
     stage.finish()
 
-r = robot(cfg['RT_MODEL'])
-proc = stage.launch('driver', driver_launch(cfg, host, ports[0]))
-checker = Checker([r])
-try:
-    ok, detail = checker.controllers(r, {'gpio_controller': 'active'}, stage.acc['controllers']['startup_timeout'])
-    if stage.result('gpio_controller active', ok, detail):
-        gpio = Gpio(checker.node)
-        stage.result('configure_mode enables every IO interface', gpio.enable_all())
-        bitid, pattern = acc['gpio_test_bitid'], acc['gpio_test_pattern']
-        for value in (pattern, (~pattern) & 0xFF, 0):
-            written = gpio.write(bitid, value)
-            time.sleep(1.0)
-            read = gpio.read_out(bitid)
-            stage.result(f'hand outputs {bitid}.. written 0x{value:02X} and read back',
-                         written and read is not None and (read & 0xFF) == value,
-                         f'write {"ok" if written else "refused"}, read '
-                         f'{"nothing" if read is None else hex(read & 0xFF)}')
-finally:
-    checker.close()
-    stage.stop(proc)
+controller_configs = [
+    ('R', cfg['RT_MODEL'], cfg['RT_CONTROLLER_TYPE'], ports[0]),
+    ('D', cfg['RT_MODEL_2'], cfg['RT_CONTROLLER_TYPE_2'], ports[1]),
+]
+for controller_type, model, configured_type, port in controller_configs:
+    namespace = f'gpio_{controller_type.lower()}'
+    r = robot(model, namespace=namespace, name=controller_type)
+    type_cfg = dict(cfg)
+    type_cfg['RT_MODEL'] = model
+    type_cfg['RT_CONTROLLER_TYPE'] = configured_type
+    proc = stage.launch(
+        f'driver_{controller_type}',
+        driver_launch(type_cfg, host, port, extra=(f'namespace:=/{namespace}',)))
+    checker = Checker([r])
+    try:
+        ok, detail = checker.controllers(
+            r, {'gpio_controller': 'active'}, stage.acc['controllers']['startup_timeout'])
+        if stage.result(f'{controller_type} gpio_controller active', ok, detail):
+            gpio = Gpio(checker.node, namespace=namespace)
+            stage.result(f'{controller_type} configure_mode enables every IO interface', gpio.enable_all())
+            pattern = acc['gpio_test_pattern']
+            for interface, bitid in acc['gpio_test_bitids'][controller_type].items():
+                if interface == 'io_unit_io':
+                    continue
+                interface_gpio = Gpio(checker.node, namespace=namespace, interface=interface)
+                for value in (pattern, (~pattern) & 0xFF, 0):
+                    written = interface_gpio.write(bitid, value)
+                    time.sleep(1.0)
+                    read = interface_gpio.read_out(bitid)
+                    stage.result(
+                        f'{controller_type} {interface} outputs {bitid}.. written 0x{value:02X} '
+                        'and read back',
+                        written and read is not None and (read & 0xFF) == value,
+                        f'write {"ok" if written else "refused"}, read '
+                        f'{"nothing" if read is None else hex(read & 0xFF)}')
+    finally:
+        checker.close()
+        stage.stop(proc)
 
-pattern = acc['gpio_test_pattern']
-stage.finish(person=(f"In the RT ToolBox3 IO monitor, outputs {acc['gpio_test_bitid']}-{acc['gpio_test_bitid'] + 7} "
-                     f"showed 0x{pattern:02X}, then 0x{(~pattern) & 0xFF:02X}, then all off."))
+stage.finish()

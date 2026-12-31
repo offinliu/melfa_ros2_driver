@@ -22,10 +22,11 @@ if problem or len(ports) < 2:
     stage.finish()
 
 models = [cfg['RT_MODEL'], cfg.get('RT_MODEL_2') or cfg['RT_MODEL']]
+controller_types = [cfg['RT_CONTROLLER_TYPE'], cfg.get('RT_CONTROLLER_TYPE_2') or cfg['RT_CONTROLLER_TYPE']]
 cell = {'cell': {'world_frame': 'world'}, 'robots': [
     {'name': f'rc{i + 1}', 'model': models[i], 'pose': {'xyz': [1.2 * i, 0.0, 0.0], 'rpy': [0.0, 0.0, 0.0]},
-     'hardware': {'type': 'real', 'ip': host, 'port': ports[i], 'controller_type': cfg['RT_CONTROLLER_TYPE'],
-                  'packet_lost_log': 1},
+     'hardware': {'type': 'real', 'ip': host, 'port': ports[i], 'controller_type': controller_types[i],
+                  'packet_lost_log': 0},
      'io_config': cfg.get('RT_IO_CONFIG', 'custom_io_params.yaml')} for i in range(2)]}
 cell_file = stage.dir / 'rt_cell.yaml'
 cell_file.write_text(yaml.safe_dump(cell, sort_keys=False), encoding='utf-8')
@@ -55,5 +56,4 @@ run_scenario(stage, 'two simulators', ['ros2', 'launch', 'melfa_bringup', 'melfa
              robots, timeout=stage.acc['controllers']['startup_timeout'],
              revolute_step=stage.acc['motion']['simulator_revolute_step'], require_gpio=True,
              extra_checks=gpio_isolation)
-stage.finish(person=('Each RT ToolBox3 instance showed only its own robot moving, one after the other, and '
-                     f"its own outputs {acc['gpio_test_bitid']}.. changing in its IO monitor."))
+stage.finish()

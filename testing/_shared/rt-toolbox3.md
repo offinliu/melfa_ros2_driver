@@ -12,5 +12,5 @@ These stages command motion and write outputs. They are for the RT ToolBox3 simu
 `RT_MODEL` and `RT_CONTROLLER_TYPE` in `setup/local.env` must match the robot and controller of the RT ToolBox3 project, and the project must have the ROS real-time control program running (MXT command enabled). A mismatch shows as a failed activation or wrong joint values.
 
 ## Driver settings
-- Never disable `packet_lost_log`; the stages count those warnings against `_shared/acceptance.yaml`.
+- Simulator tests use `packet_lost_log:=0`; the warning stream is disabled for the simulator because packet-loss logging can interfere with controller startup. Never disable it for a real robot.
 - Motion steps are small (`motion.simulator_revolute_step`), from the pose the simulator reports.

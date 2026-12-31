@@ -17,7 +17,9 @@ if problem:
     stage.finish()
 
 title = f"{cfg['RT_MODEL']} on RT ToolBox3"
-run_scenario(stage, title, driver_launch(cfg, host, ports[0]), [robot(cfg['RT_MODEL'])],
+namespace = 'rt_single'
+r = robot(cfg['RT_MODEL'], namespace=namespace, name='rt_single')
+run_scenario(stage, title, driver_launch(cfg, host, ports[0], extra=(f'namespace:=/{namespace}',)), [r],
              timeout=stage.acc['controllers']['startup_timeout'],
              revolute_step=stage.acc['motion']['simulator_revolute_step'], require_gpio=True)
 

@@ -104,6 +104,23 @@ class Stage:
         domain = self.cfg['OFFLINE_DOMAIN' if pipeline == 'offline' else 'RT_DOMAIN']
         os.environ['ROS_DOMAIN_ID'] = domain
         os.environ['GZ_PARTITION'] = f'melfa_test_{domain}'  # Gazebo's own discovery, isolated too
+        runtime_stages = {
+            ('offline', '03_mock'),
+            ('offline', '04_gazebo'),
+            ('rt-toolbox3', '02_single-robot'),
+            ('rt-toolbox3', '03_gpio'),
+            ('rt-toolbox3', '04_multi-robot'),
+        }
+        if (pipeline, name) in runtime_stages:
+            nodes = subprocess.run(
+                ['ros2', 'node', 'list'], capture_output=True, text=True)
+            if nodes.returncode != 0:
+                sys.exit(f'ros2 node list failed on ROS_DOMAIN_ID={domain}: {nodes.stderr.strip()}')
+            if nodes.stdout.strip():
+                sys.exit(
+                    f'ROS_DOMAIN_ID={domain} has stale nodes before {pipeline}/{name}: '
+                    f'{nodes.stdout.strip()}. Close ROS terminals, run wsl.exe --shutdown from '
+                    'Windows PowerShell, restart WSL, and rerun this stage.')
         signal.signal(signal.SIGTERM, lambda *_: (self.stop_all(), sys.exit(1)))
         print(f'== {pipeline}/{name} in {self.run.name} (ROS_DOMAIN_ID={domain})', flush=True)
 
@@ -159,12 +176,20 @@ class Stage:
         return proc
 
     def stop(self, proc, grace=6.0):
-        if proc.poll() is not None:
-            return
         try:
             os.killpg(proc.pid, signal.SIGINT)
-            proc.wait(timeout=grace)
-        except (ProcessLookupError, subprocess.TimeoutExpired):
+        except ProcessLookupError:
+            return
+        if proc.poll() is None:
+            try:
+                proc.wait(timeout=grace)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+        else:
+            time.sleep(0.5)
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
             except ProcessLookupError:

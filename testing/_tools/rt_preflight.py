@@ -32,9 +32,12 @@ stage.result('simulator address is the Windows host (safety)', not problem,
 try:
     info = get_model(cfg['RT_MODEL'])
     ctype = resolve_controller_type(info, cfg['RT_CONTROLLER_TYPE'])
-    stage.result('RT_MODEL and RT_CONTROLLER_TYPE are valid', True, f"{info['name']} with {ctype}")
+    info2 = get_model(cfg['RT_MODEL_2'])
+    ctype2 = resolve_controller_type(info2, cfg['RT_CONTROLLER_TYPE_2'])
+    stage.result('RC1 and RC2 model/controller types are valid', True,
+                 f"rc1 {info['name']} with {ctype}; rc2 {info2['name']} with {ctype2}")
 except (ConfigError, KeyError) as e:
-    stage.result('RT_MODEL and RT_CONTROLLER_TYPE are valid', False, str(e))
+    stage.result('RC1 and RC2 model/controller types are valid', False, str(e))
 
 if host and not problem:
     ping = subprocess.run(['ping', '-c', '1', '-W', '2', host], capture_output=True, text=True)
@@ -57,6 +60,7 @@ if host and not problem:
     except (OSError, subprocess.TimeoutExpired) as e:
         stage.note(f'Could not query Windows Firewall from WSL ({type(e).__name__}).')
 
-stage.finish(person=(f"On Windows, RT ToolBox3 is running the {cfg.get('RT_MODEL')} project with controller type "
-                     f"{cfg.get('RT_CONTROLLER_TYPE')}, the simulator is started, and real-time external control "
-                     f"listens on UDP port(s) {cfg.get('RT_PORTS')}."))
+stage.finish(person=(f"On Windows, RT ToolBox3 RC1 is running the {cfg.get('RT_MODEL')} project with controller "
+                     f"type {cfg.get('RT_CONTROLLER_TYPE')}, and RC2 is running the {cfg.get('RT_MODEL_2')} "
+                     f"project with controller type {cfg.get('RT_CONTROLLER_TYPE_2')}; both simulators are "
+                     f"started, and real-time external control listens on UDP port(s) {cfg.get('RT_PORTS')}."))

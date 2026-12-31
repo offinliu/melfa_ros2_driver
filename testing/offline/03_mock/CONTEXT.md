@@ -11,6 +11,10 @@ One job: start robots and cells on mock hardware and check they behave, each on 
 Do NOT load: launch file sources, other stages, earlier runs.
 
 ## Process
+Before this runtime stage, close all ROS/robot terminals, run `wsl.exe --shutdown`
+from Windows PowerShell, restart WSL, verify `ros2 node list` is empty on
+ROS_DOMAIN_ID=22, and run this stage in a separate Windows PowerShell call.
+
 1. Run `_tools/in_wsl.sh mock.py runs/{run}`. It runs, one after another:
    - `rv2fr_control.launch.py` with defaults (the old command);
    - one rv4fr with namespace `rc1`, prefix `rc1_` and a pose;

@@ -25,8 +25,9 @@ def models_in_world(names):
 
 run_scenario(stage, 'rv4fr in gazebo',
              ['ros2', 'launch', 'melfa_bringup', 'rv4fr_control.launch.py', 'use_sim:=true',
-              'start_rviz:=false', gz_args],
-             [robot('rv4fr')], timeout=timeout, revolute_step=step, extra_checks=models_in_world(['rv4fr']))
+              'namespace:=gazebo_rv4fr', 'start_rviz:=false', gz_args],
+             [robot('rv4fr', 'gazebo_rv4fr')], timeout=timeout, revolute_step=step,
+             extra_checks=models_in_world(['rv4fr']))
 
 robots, _ = robots_from_cell('two_robots_sim.yaml')
 run_scenario(stage, 'cell two_robots_sim.yaml',

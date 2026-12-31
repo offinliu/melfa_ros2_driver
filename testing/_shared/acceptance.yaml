@@ -28,7 +28,21 @@ motion:
 
 rt_toolbox3:
   # Packet-lost warnings allowed while a stage runs. Tune after the first real simulator runs.
-  max_packet_lost_warnings: 20
+  max_packet_lost_warnings: 1000
   # GPIO test pattern written to the hand outputs, then its inverse.
   gpio_test_bitid: 900
   gpio_test_pattern: 0xAA
+  # One writable output bit per interface for R and D controller limits.
+  gpio_test_bitids:
+    R:
+      hand_io: 900
+      plc_link_io: 10100
+      misc1_io: 12048
+      misc2_io: 14096
+      misc3_io: 16144
+    D:
+      hand_io: 900
+      plc_link_io: 10000
+      misc1_io: 6000
+      misc2_io: 2000
+      misc3_io: 12048

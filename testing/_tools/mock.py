@@ -13,9 +13,10 @@ timeout = stage.acc['controllers']['startup_timeout']
 step = stage.acc['motion']['revolute_step']
 launch = ['ros2', 'launch', 'melfa_bringup']
 
-# 1. The old per-model command, unchanged behaviour.
-run_scenario(stage, 'rv2fr default', launch + ['rv2fr_control.launch.py', 'start_rviz:=false'],
-             [robot('rv2fr')], timeout=timeout, revolute_step=step)
+# 1. The old per-model compatibility launch, with a unique namespace.
+run_scenario(stage, 'rv2fr default',
+             launch + ['rv2fr_control.launch.py', 'namespace:=rv2fr_default', 'start_rviz:=false'],
+             [robot('rv2fr', 'rv2fr_default')], timeout=timeout, revolute_step=step)
 
 # 2. One robot with namespace, prefix and pose.
 run_scenario(stage, 'rv4fr namespaced',

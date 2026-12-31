@@ -10,6 +10,11 @@ One job: run the real MELFA hardware interface against one simulator instance an
 Do NOT load: offline stages, driver sources, earlier runs.
 
 ## Process
+Before this runtime stage, close all ROS/robot terminals, run `wsl.exe --shutdown`
+from Windows PowerShell, restart WSL, verify `ros2 node list` is empty on
+ROS_DOMAIN_ID=22, reset/restart real-time external control, and run this stage
+in a separate Windows PowerShell call.
+
 1. Run `_tools/in_wsl.sh rt_single.py runs/{run}`. It launches `melfa_control.launch.py` with `use_fake_hardware:=false` on the first port, then checks controllers (including `gpio_controller`), joint states, base pose, a small move and back, the "System successfully started!" line, and the packet-lost count.
 2. If the scripted checks pass, ask the person the report's "Person check" question and record it with `_tools/in_wsl.sh confirm.py runs/{run} 02_single-robot "<what they saw>"` (or `--reject`).
 

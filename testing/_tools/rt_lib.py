@@ -51,7 +51,7 @@ def driver_launch(cfg, host, port, extra=()):
             f'robot_ip:={host}', f'robot_port:={port}',
             f"controller_type:={cfg['RT_CONTROLLER_TYPE']}",
             f"controller_config:={cfg.get('RT_IO_CONFIG', 'custom_io_params.yaml')}",
-            'packet_lost_log:=1', 'start_rviz:=false', *extra]
+            'packet_lost_log:=0', 'start_rviz:=false', *extra]
 
 
 def packet_lost_count(log_text):
@@ -59,18 +59,20 @@ def packet_lost_count(log_text):
 
 
 class Gpio:
-    """configure_mode / configure_gpio / hand_io_state of one robot's gpio_controller."""
+    """configure_mode / configure_gpio / one IO state topic of a gpio_controller."""
 
-    def __init__(self, node, namespace=''):
+    def __init__(self, node, namespace='', interface='hand'):
         base = f'/{namespace}/gpio_controller' if namespace else '/gpio_controller'
         self.node = node
         self.mode = node.create_client(ModeConfigure, f'{base}/configure_mode')
         self.config = node.create_client(GpioConfigure, f'{base}/configure_gpio')
-        self.hand = None
-        node.create_subscription(GpioState, f'{base}/hand_io_state', self._hand, 10)
+        self.state = None
+        stem = interface[:-3] if interface.endswith('_io') else interface
+        topic = f'{base}/{stem}_io_state'
+        node.create_subscription(GpioState, topic, self._state, 10)
 
-    def _hand(self, msg):
-        self.hand = msg
+    def _state(self, msg):
+        self.state = msg
 
     def _call(self, client, request, timeout=5.0):
         if not client.wait_for_service(timeout_sec=timeout):
@@ -95,12 +97,12 @@ class Gpio:
         res = self._call(self.config, req)
         return bool(res and res.success)
 
-    def read_out(self, bitid, settle=1.5):
-        """Select bitid for READ_OUT and return the hand_io_state output_data seen afterwards."""
+    def read_out(self, bitid, settle=0.175):
+        """Select bitid for READ_OUT and return the interface output_data seen afterwards."""
         req = GpioConfigure.Request(bitid=bitid, mode=GpioConfigure.Request.SET_READ_OUT, bitdata=0, bitmask=0)
         res = self._call(self.config, req)
         if not (res and res.success):
             return None
-        self.hand = None
+        self.state = None
         time.sleep(settle)
-        return self.hand.output_data if self.hand is not None else None
+        return self.state.output_data if self.state is not None else None

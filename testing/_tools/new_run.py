@@ -1,4 +1,4 @@
-"""Start a run: copy _templates/run.md into runs/<date>_<commit>_<pipeline>/ and print its path.
+"""Start a run: copy _templates/run.md into runs/<date-time>_<commit>_<pipeline>/ and print its path.
 
     _tools/in_wsl.sh new_run.py offline|rt-toolbox3
 """
