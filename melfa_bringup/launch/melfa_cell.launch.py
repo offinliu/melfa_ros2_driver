@@ -136,7 +136,7 @@ def _launch_setup(context):
         actions.append(IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(
                 get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')),
-            launch_arguments={'gz_args': '-r -v 4 empty.sdf'}.items(),
+            launch_arguments={'gz_args': context.launch_configurations['gz_args']}.items(),
         ))
         actions.append(Node(
             package='ros_gz_bridge',
@@ -168,5 +168,7 @@ def generate_launch_description():
                               'melfa_bringup/config/cells.'),
         DeclareLaunchArgument('start_rviz', default_value='true',
                               description='Start one RViz window showing the whole cell.'),
+        DeclareLaunchArgument('gz_args', default_value='-r -v 4 empty.sdf',
+                              description='Gazebo arguments for sim cells (add -s for headless).'),
         OpaqueFunction(function=_launch_setup),
     ])

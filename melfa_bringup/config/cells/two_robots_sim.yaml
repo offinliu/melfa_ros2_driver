@@ -1,0 +1,28 @@
+# Example: two robots in one Gazebo world.
+#
+#   ros2 launch melfa_bringup melfa_cell.launch.py cell:=two_robots_sim.yaml
+#   (headless: add gz_args:="-r -s -v 2 empty.sdf")
+#   ros2 launch melfa_bringup test_joint_trajectory_controller.launch.py namespace:=rc1 robot_model:=rv7frl prefix:=rc1_
+#   ros2 launch melfa_bringup test_joint_trajectory_controller.launch.py namespace:=rc2 robot_model:=rv4fr prefix:=rc2_
+#
+# Gazebo has no MELFA GPIOs, so simulated robots run without the GPIO controller.
+
+cell:
+  world_frame: world
+
+robots:
+  - name: rc1
+    model: rv7frl
+    pose:
+      xyz: [0.0, 0.0, 0.0]
+      rpy: [0.0, 0.0, 0.0]
+    hardware:
+      type: sim
+
+  - name: rc2
+    model: rv4fr
+    pose:
+      xyz: [1.2, 0.0, 0.0]
+      rpy: [0.0, 0.0, 3.14159265]
+    hardware:
+      type: sim

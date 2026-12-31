@@ -23,6 +23,7 @@ a whole cell from one cell file.
 """
 
 import os
+import tempfile
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
@@ -73,6 +74,7 @@ ARGUMENTS = [
      'A REAL ROBOT.'),
     ('start_gz', 'true', 'With use_sim: also start Gazebo and the clock bridge. Set to false '
      'when Gazebo is already running (multi-robot simulation).'),
+    ('gz_args', '-r -v 4 empty.sdf', 'Gazebo arguments (add -s for a headless server).'),
 ]
 
 
@@ -103,7 +105,19 @@ def _launch_setup(context):
     # ParameterFile(allow_substs=True); Gazebo's plugin reads the file directly, so it
     # gets a copy with the substitutions already applied.
     controllers_param_file = ParameterFile(controllers_path, allow_substs=True)
-    simulation_controllers = str(controllers_param_file.evaluate(context)) if use_sim else ''
+    simulation_controllers = ''
+    if use_sim:
+        # launch_ros deletes its own temporary file when the ParameterFile object is
+        # garbage collected, so keep a copy that lives as long as the launch.
+        substituted = ParameterFile(controllers_path, allow_substs=True)
+        with open(substituted.evaluate(context), 'r', encoding='utf-8') as f:
+            content = f.read()
+        del substituted
+        handle, simulation_controllers = tempfile.mkstemp(
+            prefix=f"melfa_{namespace.replace('/', '_') or model['name']}_controllers_",
+            suffix='.yaml')
+        with os.fdopen(handle, 'w', encoding='utf-8') as f:
+            f.write(content)
 
     xacro_args = {
         'prefix': prefix,
@@ -113,7 +127,8 @@ def _launch_setup(context):
         'roll': arg['roll'], 'pitch': arg['pitch'], 'yaw': arg['yaw'],
         'tool': resolve_path(arg['tool']),
         'use_sim': str(use_sim).lower(),
-        'use_fake_hardware': str(use_fake_hardware).lower(),
+        # GPIOs need the real MELFA hardware interface; Gazebo has none.
+        'use_fake_hardware': str(use_fake_hardware or use_sim).lower(),
         'robot_ip': arg['robot_ip'],
         'robot_port': arg['robot_port'],
         'initial_positions_file': initial_positions_path,
@@ -151,12 +166,16 @@ def _launch_setup(context):
         parameters=[robot_description, sim_time],
     ))
 
+    # Gazebo's controller manager only switches controllers once the simulation steps, which
+    # can take longer than the spawner's default 5 s while Gazebo is still loading.
+    switch_timeout = ['--switch-timeout', '60'] if use_sim else []
+
     def spawner(controller, *extra):
         return Node(
             package='controller_manager',
             executable='spawner',
             namespace=namespace,
-            arguments=[controller, '--controller-manager', cm_name, *extra],
+            arguments=[controller, '--controller-manager', cm_name, *switch_timeout, *extra],
             parameters=[sim_time],
         )
 
@@ -200,7 +219,7 @@ def _launch_setup(context):
             actions.append(IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(os.path.join(
                     get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')),
-                launch_arguments={'gz_args': '-r -v 4 empty.sdf'}.items(),
+                launch_arguments={'gz_args': arg['gz_args']}.items(),
             ))
             actions.append(Node(
                 package='ros_gz_bridge',
