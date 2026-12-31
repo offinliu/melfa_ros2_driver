@@ -1,0 +1,73 @@
+#    COPYRIGHT (C) 2024 Mitsubishi Electric Corporation
+
+#    Licensed under the Apache License, Version 2.0 (the "License");
+#    you may not use this file except in compliance with the License.
+#    You may obtain a copy of the License at
+
+#        http://www.apache.org/licenses/LICENSE-2.0
+
+#    Unless required by applicable law or agreed to in writing, software
+#    distributed under the License is distributed on an "AS IS" BASIS,
+#    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#    See the License for the specific language governing permissions and
+#    limitations under the License.
+
+# Per-model settings used by melfa_control.launch.py and melfa_cell.launch.py.
+# Everything else follows the naming convention <model>/<model>.urdf.xacro,
+# <model>_controllers.yaml, <model>.rviz and <model>_controller.
+#
+#   initial_positions_file : file in melfa_description/config
+#   controller_types       : MELFA controller types the model can be used with (R, Q, D)
+#   default_controller_type: used when the controller_type argument is not set
+#   scara                  : true for SCARA (RH) models, 4 joints instead of 6
+
+rh6crh6020:
+  initial_positions_file: initial_positions_rh6crh.yaml
+  controller_types: [D]
+  default_controller_type: D
+  scara: true
+rh6frh5520:
+  initial_positions_file: initial_positions_rh6frh.yaml
+  controller_types: [R, Q, D]
+  default_controller_type: R
+  scara: true
+rv13frl:
+  initial_positions_file: initial_positions_rv.yaml
+  controller_types: [R, Q, D]
+  default_controller_type: R
+  scara: false
+rv2fr:
+  initial_positions_file: initial_positions_rv.yaml
+  controller_types: [R, Q, D]
+  default_controller_type: R
+  scara: false
+rv4fr:
+  initial_positions_file: initial_positions_rv.yaml
+  controller_types: [R, Q, D]
+  default_controller_type: R
+  scara: false
+rv4frl:
+  initial_positions_file: initial_positions_rv.yaml
+  controller_types: [R, Q, D]
+  default_controller_type: R
+  scara: false
+rv5as:
+  initial_positions_file: initial_positions_rv.yaml
+  controller_types: [D]
+  default_controller_type: D
+  scara: false
+rv7frl:
+  initial_positions_file: initial_positions_rv.yaml
+  controller_types: [R, Q, D]
+  default_controller_type: R
+  scara: false
+rv80fr:
+  initial_positions_file: initial_positions_rv.yaml
+  controller_types: [R, Q, D]
+  default_controller_type: R
+  scara: false
+rv8crl:
+  initial_positions_file: initial_positions_rv.yaml
+  controller_types: [D]
+  default_controller_type: D
+  scara: false

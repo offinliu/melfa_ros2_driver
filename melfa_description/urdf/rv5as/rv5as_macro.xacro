@@ -21,8 +21,8 @@
         <material name="white">
             <color rgba="1.0 1.0 1.0 1.0"/>
         </material>
-        <joint name="Mate1" type="fixed">
-            <origin xyz="0 0 0" rpy="0 -0 0" />
+        <joint name="${prefix}rv5as_world_to_base" type="fixed">
+            <xacro:insert_block name="origin" />
             <parent link="${parent}" />
             <child link="${prefix}rv5as_base" />
             <dynamics damping="1.0" friction="1.0"/>

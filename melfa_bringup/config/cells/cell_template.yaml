@@ -1,0 +1,45 @@
+# MELFA cell file template
+#
+#   ros2 launch melfa_bringup melfa_cell.launch.py cell:=<this file>
+#
+# Copy this file, keep the robots you need and edit them. Every robot gets its
+# own namespace (controller manager, controllers, GPIO set, robot_state_publisher)
+# and its own prefix (unique joint, link and GPIO names in the shared TF tree).
+
+cell:
+  # Frame every robot is placed in. Shared by all robots and the environment.
+  world_frame: world
+  # Optional: a xacro file for fixed cell geometry (tables, fixtures, fences).
+  # Its root link must be the world frame; it gets the world_frame argument.
+  # $(find <package>) is expanded.
+  environment: $(find melfa_description)/urdf/environments/example_table.xacro
+
+robots:
+  - name: rc1                 # required, unique; letters, digits, '_'
+    model: rv7frl             # see melfa_bringup/config/robot_models.yaml
+    # namespace: rc1          # default: name
+    # prefix: rc1_            # default: name + '_'
+    pose:                     # base pose in world_frame
+      xyz: [0.0, 0.0, 0.75]   # [m]
+      rpy: [0.0, 0.0, 0.0]    # [rad]
+    hardware:
+      type: mock              # mock | real | sim (sim cannot be mixed with others)
+      # The following are used with type: real
+      ip: 192.168.0.20
+      port: 10000             # each real robot needs its own ip/port pair
+      controller_type: R      # R | Q | D, default per model
+      packet_lost_log: 1      # DO NOT DISABLE WHEN USING A REAL ROBOT
+    # IO limits and IO control mode file in melfa_description/config
+    io_config: custom_io_params.yaml
+    # Optional end effector, a xacro file defining macro melfa_tool(prefix, parent)
+    tool: $(find melfa_description)/urdf/tools/example_gripper.xacro
+
+  - name: rc2
+    model: rv4fr
+    pose:
+      xyz: [1.2, 0.0, 0.75]
+      rpy: [0.0, 0.0, 3.14159265]
+    hardware:
+      type: mock
+      ip: 192.168.0.21
+      port: 10000

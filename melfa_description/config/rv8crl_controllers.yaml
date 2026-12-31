@@ -12,7 +12,7 @@
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
 
-controller_manager:
+/**/controller_manager:
   ros__parameters:
     update_rate: 286  #Hz
 
@@ -28,7 +28,7 @@ controller_manager:
     forward_position_controller:
       type: forward_command_controller/ForwardCommandController
 
-rv8crl_controller:
+/**/rv8crl_controller:
   ros__parameters:
     command_interfaces:
       - position
@@ -48,10 +48,9 @@ rv8crl_controller:
       # - rv8crl_joint_5
       # - rv8crl_joint_6
 
-    state_publish_rate: 286.0 # Defaults to 50
     action_monitor_rate: 20.0 # Defaults to 20
 
-gpio_controller:
+/**/gpio_controller:
   ros__parameters:
     hand_io_state_interfaces:
       - $(var prefix)hand_io/bit_id
@@ -144,7 +143,7 @@ gpio_controller:
       - $(var prefix)io_control_mode/io_mode
       - $(var prefix)ctrl/ctrl_type
 
-forward_position_controller:
+/**/forward_position_controller:
   ros__parameters:
     joints:
       - $(var prefix)rv8crl_joint_1

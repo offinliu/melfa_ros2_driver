@@ -1,0 +1,3 @@
+# expect: Unknown robot_model
+robots:
+  - {name: rc1, model: rv9xx}

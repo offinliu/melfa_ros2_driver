@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<!--
+  Example cell environment: a table the robots stand on.
+
+  An environment file is a normal xacro robot description whose root link is the
+  cell's world frame (passed in as the world_frame argument). It is published by
+  its own robot_state_publisher, so it appears in TF and RViz with the robots.
+  Robots standing on this table use z: 0.75 in the cell file.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="example_table_cell">
+    <xacro:arg name="world_frame" default="world" />
+    <xacro:property name="height" value="0.75" />
+    <xacro:property name="length" value="2.0" />
+    <xacro:property name="width" value="1.0" />
+    <xacro:property name="top" value="0.04" />
+
+    <link name="$(arg world_frame)" />
+
+    <joint name="table_joint" type="fixed">
+        <origin xyz="0.6 0 0" rpy="0 0 0" />
+        <parent link="$(arg world_frame)" />
+        <child link="table" />
+    </joint>
+    <link name="table">
+        <visual>
+            <origin xyz="0 0 ${height - top / 2}" rpy="0 0 0" />
+            <geometry><box size="${length} ${width} ${top}" /></geometry>
+            <material name="table_wood"><color rgba="0.55 0.42 0.3 1.0" /></material>
+        </visual>
+        <visual>
+            <origin xyz="0 0 ${(height - top) / 2}" rpy="0 0 0" />
+            <geometry><box size="${length - 0.1} ${width - 0.1} ${height - top}" /></geometry>
+            <material name="table_frame"><color rgba="0.3 0.3 0.32 1.0" /></material>
+        </visual>
+        <collision>
+            <origin xyz="0 0 ${height / 2}" rpy="0 0 0" />
+            <geometry><box size="${length} ${width} ${height}" /></geometry>
+        </collision>
+    </link>
+</robot>

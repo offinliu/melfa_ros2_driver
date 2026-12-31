@@ -1,0 +1,6 @@
+# Scripts run inside WSL; CRLF endings would break them on a Windows checkout.
+*.sh text eol=lf
+*.py text eol=lf
+*.env text eol=lf
+*.example text eol=lf
+*.yaml text eol=lf

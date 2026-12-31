@@ -1,0 +1,82 @@
+<?xml version="1.0"?>
+<!--
+  Minimal mock robot for testing melfa_io_controllers/MelfaGPIOController.
+
+  Exposes the same 9 GPIO components (5 state + 5 command interfaces per IO
+  group, plus io_control_mode/io_mode and ctrl/ctrl_type) as the real
+  melfa_driver hardware interface (see melfa_description/ros2_control/rv2fr.hardware.xacro),
+  all prefixed with ${prefix} so that several robots can share one TF tree.
+
+  Arguments:
+    prefix        frame/interface name prefix, e.g. "rc1_"
+    ctrl_type     initial value of ctrl/ctrl_type state (1=R, 2=Q, 3=D)
+    io_mode       initial value of io_control_mode/io_mode state (bitmask, 127 = all enabled)
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="mock_gpio_robot">
+
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="ctrl_type" default="1.0"/>
+  <xacro:arg name="io_mode" default="127.0"/>
+
+  <xacro:property name="prefix" value="$(arg prefix)"/>
+
+  <link name="${prefix}base_link"/>
+  <link name="${prefix}dummy_link"/>
+  <joint name="${prefix}dummy_joint" type="revolute">
+    <parent link="${prefix}base_link"/>
+    <child link="${prefix}dummy_link"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.0" upper="1.0" effort="1.0" velocity="1.0"/>
+  </joint>
+
+  <xacro:macro name="gpio_interface" params="interface_name">
+    <gpio name="${interface_name}">
+      <state_interface name="bit_id"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="bit_mask"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="bit_send_type"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="input_data"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="output_data"><param name="initial_value">0.0</param></state_interface>
+      <command_interface name="bit_id"/>
+      <command_interface name="bit_mask"/>
+      <command_interface name="bit_recv_type"/>
+      <command_interface name="bit_send_type"/>
+      <command_interface name="output_data"/>
+    </gpio>
+  </xacro:macro>
+
+  <ros2_control name="${prefix}mock_gpio_system" type="system">
+    <hardware>
+      <plugin>mock_components/GenericSystem</plugin>
+      <param name="mock_gpio_commands">true</param>
+    </hardware>
+
+    <joint name="${prefix}dummy_joint">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+    </joint>
+
+    <xacro:gpio_interface interface_name="${prefix}hand_io"/>
+    <xacro:gpio_interface interface_name="${prefix}plc_link_io"/>
+    <xacro:gpio_interface interface_name="${prefix}safety_io"/>
+    <xacro:gpio_interface interface_name="${prefix}io_unit"/>
+    <xacro:gpio_interface interface_name="${prefix}misc1_io"/>
+    <xacro:gpio_interface interface_name="${prefix}misc2_io"/>
+    <xacro:gpio_interface interface_name="${prefix}misc3_io"/>
+
+    <gpio name="${prefix}io_control_mode">
+      <state_interface name="io_mode">
+        <param name="initial_value">$(arg io_mode)</param>
+      </state_interface>
+      <command_interface name="io_mode"/>
+    </gpio>
+    <gpio name="${prefix}ctrl">
+      <state_interface name="ctrl_type">
+        <param name="initial_value">$(arg ctrl_type)</param>
+      </state_interface>
+      <command_interface name="ctrl_type"/>
+    </gpio>
+  </ros2_control>
+
+</robot>

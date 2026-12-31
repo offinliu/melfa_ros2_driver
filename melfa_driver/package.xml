@@ -15,8 +15,6 @@
   <depend>rclcpp_lifecycle</depend>
   <depend>ros2_control</depend>
   <depend>ros2_controllers</depend>
-  <depend>generate_parameter_library</depend>
-  <depend>yaml_cpp_vendor</depend>
 
   <exec_depend>melfa_description</exec_depend>
   <exec_depend>melfa_bringup</exec_depend>

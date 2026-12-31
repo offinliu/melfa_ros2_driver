@@ -30,7 +30,6 @@
 #include "rclcpp/macros.hpp"                                    // Macros for ROS 2 C++
 #include "rclcpp_lifecycle/node_interfaces/lifecycle_node_interface.hpp" // Lifecycle node interface for ROS 2
 #include "rclcpp_lifecycle/state.hpp"                           // State definitions for ROS 2 lifecycle nodes
-#include "geometry_msgs/msg/transform_stamped.hpp"              // Message type for stamped transforms in ROS 2
 
 // Include headers for system libraries
 #include <bitset>                                               // Provides the std::bitset class for managing bit fields
@@ -54,7 +53,7 @@ public:
   RCLCPP_SHARED_PTR_DEFINITIONS(MELFAPositionHardwareInterface)
 
   MELFA_HARDWARE_PUBLIC
-  hardware_interface::CallbackReturn on_init(const hardware_interface::HardwareInfo& system_info) override;
+  hardware_interface::CallbackReturn on_init(const hardware_interface::HardwareComponentInterfaceParams& params) override;
 
   MELFA_HARDWARE_PUBLIC
   std::vector<hardware_interface::StateInterface> export_state_interfaces() override;

@@ -1,0 +1,4 @@
+# expect: cannot mix hardware.type sim
+robots:
+  - {name: rc1, model: rv4fr, hardware: {type: sim}}
+  - {name: rc2, model: rv4fr, hardware: {type: mock}}

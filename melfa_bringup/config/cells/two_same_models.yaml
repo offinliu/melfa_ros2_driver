@@ -1,0 +1,27 @@
+# Example: two robots of the same model on a table, mock hardware, one with a gripper.
+#
+#   ros2 launch melfa_bringup melfa_cell.launch.py cell:=two_same_models.yaml
+#   ros2 launch melfa_bringup test_joint_trajectory_controller.launch.py namespace:=rc1 robot_model:=rv4fr prefix:=rc1_
+#   ros2 launch melfa_bringup test_joint_trajectory_controller.launch.py namespace:=rc2 robot_model:=rv4fr prefix:=rc2_
+
+cell:
+  world_frame: world
+  environment: $(find melfa_description)/urdf/environments/example_table.xacro
+
+robots:
+  - name: rc1
+    model: rv4fr
+    pose:
+      xyz: [0.0, 0.0, 0.75]
+      rpy: [0.0, 0.0, 0.0]
+    hardware:
+      type: mock
+    tool: $(find melfa_description)/urdf/tools/example_gripper.xacro
+
+  - name: rc2
+    model: rv4fr
+    pose:
+      xyz: [1.0, 0.0, 0.75]
+      rpy: [0.0, 0.0, 3.14159265]
+    hardware:
+      type: mock

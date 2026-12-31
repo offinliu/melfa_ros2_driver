@@ -30,10 +30,17 @@
 #include "melfa_msgs/msg/control_mode.hpp"
 #include "std_msgs/msg/string.hpp"
 
+// Lock-free (on the realtime side) handoff of commands from ROS callbacks to update()
+#include "realtime_tools/realtime_buffer.hpp"
+
 // Include headers for system libraries
 #include "yaml-cpp/yaml.h"
 #include "ament_index_cpp/get_package_share_directory.hpp"
+#include <array>
+#include <atomic>
 #include <bitset>
+#include <cstdint>
+#include <optional>
 
 namespace melfa_io_controllers
 {
@@ -49,6 +56,32 @@ enum GpioIdentifier
   misc3_io_=30,
   control_mode_io = 35,
   ctrl_type = 36,
+};
+
+// Number of 5-interface IO groups (hand, plc_link, safety, io_unit, misc1, misc2, misc3)
+constexpr std::size_t kNumIoGroups = 7;
+// Interfaces per IO group
+constexpr std::size_t kIoGroupSize = 5;
+// Minimum number of state/command interfaces the controller indexes into (0..36)
+constexpr std::size_t kNumInterfaces = GpioIdentifier::ctrl_type + 1;
+// Number of entries in each io_limits.yaml row
+constexpr std::size_t kNumCtrlLimits = 20;
+
+// Command for one IO group, produced by a ROS callback and applied in update().
+// values[] is in command interface order: bit_id, bit_mask, bit_recv_type, bit_send_type, output_data
+struct PendingIoCommand
+{
+  uint64_t seq{0};    // 0 = no command; strictly increasing otherwise
+  uint32_t epoch{0};  // activation epoch the command was accepted in
+  std::array<double, kIoGroupSize> values{};
+};
+
+// Binary IO control mode command, produced by configure_mode and applied in update()
+struct PendingModeCommand
+{
+  uint64_t seq{0};
+  uint32_t epoch{0};
+  double value{0.0};
 };
 
 class MelfaGPIOController : public controller_interface::ControllerInterface
@@ -74,6 +107,9 @@ public:
 
   MELFA_IO_CONTROLLERS_PUBLIC
   CallbackReturn on_deactivate(const rclcpp_lifecycle::State & previous_state) override;
+
+  MELFA_IO_CONTROLLERS_PUBLIC
+  CallbackReturn on_cleanup(const rclcpp_lifecycle::State & previous_state) override;
 
   MELFA_IO_CONTROLLERS_PUBLIC
   CallbackReturn on_init() override;
@@ -114,6 +150,41 @@ private:
 
 
   void commandGPIOCallback(const melfa_msgs::msg::GpioCommand::SharedPtr gpio_msg);
+
+  // Non-realtime side: queue a command for an IO group / the control mode (called from ROS callbacks)
+  void queueIoCommand(GpioIdentifier identifier, const std::array<double, kIoGroupSize> & values, uint32_t epoch);
+  void queueModeCommand(double value, uint32_t epoch);
+
+  // Realtime side helpers used by update()
+  std::optional<double> readState(std::size_t index) const;
+  void applyPendingCommands(const std::optional<unsigned long> & control_mode);
+
+  // Drops all queued commands (by moving to a new epoch) and returns the new epoch
+  uint32_t invalidatePendingCommands();
+
+  void releaseRosInterfaces();
+
+  // IO limit tables for controller types R (index 0), Q (1) and D (2), loaded from io_limits.yaml in on_init
+  std::array<std::vector<long int>, 3> io_limit_tables_;
+
+  // Controller type selected in on_activate (1=R, 2=Q, 3=D); 0 while the controller is not active.
+  // ROS callbacks reject requests while this is 0.
+  std::atomic<int> active_ctrl_type_{0};
+
+  // Activation epoch. Bumped in on_activate/on_deactivate so commands queued before a lifecycle
+  // transition are never applied after it.
+  std::atomic<uint32_t> epoch_{0};
+
+  // Sequence number for queued commands (non-realtime writers only)
+  std::atomic<uint64_t> next_seq_{1};
+
+  // Handoff buffers: written by ROS callbacks, read by update()
+  std::array<realtime_tools::RealtimeBuffer<PendingIoCommand>, kNumIoGroups> pending_io_cmds_;
+  realtime_tools::RealtimeBuffer<PendingModeCommand> pending_mode_cmd_;
+
+  // Last sequence number applied (or discarded) per buffer; realtime side only
+  std::array<uint64_t, kNumIoGroups> applied_io_seq_{};
+  uint64_t applied_mode_seq_{0};
 
 protected:
   // GPIO command message
@@ -161,8 +232,7 @@ protected:
   // GPIO binary control mode service
   rclcpp::Service<melfa_msgs::srv::ModeConfigure>::SharedPtr configure_mode_srv_;
 
-  std::vector<long int> ctrl_limits;
-  unsigned int control_mode_config_;
+  unsigned int control_mode_config_{0};
   std::string robot_prefix_;
 
 };

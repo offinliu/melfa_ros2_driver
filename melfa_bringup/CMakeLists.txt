@@ -7,6 +7,7 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
@@ -14,5 +15,8 @@ find_package(ament_cmake REQUIRED)
 install(DIRECTORY launch config
   DESTINATION share/${PROJECT_NAME}
 )
+
+# Python helpers shared by the launch files (robot model table, cell files)
+ament_python_install_package(${PROJECT_NAME})
 
 ament_package()
