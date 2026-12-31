@@ -5,7 +5,7 @@ One job: confirm the RT ToolBox3 simulator is set up, reachable from WSL, and th
 ## Inputs
 - Working (this run): `../../runs/{run}/run.md`
 - Reference (every run): `../../_shared/rt-toolbox3.md`
-- Reference (every run): `../../setup/questionnaire.md` (what `setup/local.env` must contain)
+- Reference (every run): `../../setup/questionnaire.md` (what the machine's local.env must contain)
 
 Do NOT load: offline stage folders (the script finds the offline build verdict), driver sources.
 
