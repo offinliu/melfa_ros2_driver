@@ -17,7 +17,7 @@
                 <hardware>
                 <xacro:if value="${use_fake_hardware or use_sim}">
                     <plugin>mock_components/GenericSystem</plugin>
-                        <param name="state_following_offset">0.0</param>
+                        <param name="position_state_following_offset">0.0</param>
                 </xacro:if>
                 <xacro:unless value="${use_fake_hardware or use_sim}">
                     <plugin>melfa_driver/MELFAPositionHardwareInterface</plugin>
