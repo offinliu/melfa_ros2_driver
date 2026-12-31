@@ -16,7 +16,7 @@ Sections:
 
 3. __Setup Real Robot__
 
-4. __Verifying Local IP address on Ubuntu 22.04LTS__
+4. __Verifying Local IP address on Ubuntu 24.04LTS__
 
 5. __ROS 2 Connection to Real Robot__
 
@@ -135,9 +135,9 @@ For connection guide, refer to [CR750/CR751 Series Controller, CR800 Series Cont
 
 </br>
 
-## __4. Verifying Local IP address on Ubuntu 22.04LTS__
+## __4. Verifying Local IP address on Ubuntu 24.04LTS__
 
-This section will guide you to find your local IP address on your Ubuntu 22.04LTS device. The process is similar on other Ubuntu versions.
+This section will guide you to find your local IP address on your Ubuntu 24.04LTS device. The process is similar on other Ubuntu versions.
 
 1. Go to __Settings__ &rArr; __Network__ &rArr; __Wired (+)__ to create a new ethernet profile. Under __IPv4 Method__, select __Manual__ and input your preferred IP address for your Linux computer.
 </br>

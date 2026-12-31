@@ -1,6 +1,6 @@
 **Notice: Repository Migration (Effective Oct 1)**
 
-As of October 1, the MELFA ROS2 Driver has moved to the official Mitsubishi Electric GitHub organization. Please access the new page here: https://github.com/MitsubishiElectric
+As of October 1, the MELFA ROS2 Driver moved to the official Mitsubishi Electric GitHub organization. The official repository page is https://github.com/MitsubishiElectric/melfa_ros2_driver.
 
 <img src="./doc/figures/MELFA_t.png" width="400" height="98"> <img src="./doc/figures/ROS-AP-logo.png" width="208" height="98">
 
@@ -9,6 +9,8 @@ As of October 1, the MELFA ROS2 Driver has moved to the official Mitsubishi Elec
 ## __1. Overview__
 
 MELFA ROS2 Driver, co-developed with [ROS-Industrial Consortium Asia Pacific](https://rosindustrial.org/ric-apac), provides a suite of tools to enable the creation of advance solutions using our industry proven platform. Mitsubishi Electric provides a ROS 2 driver, ROS 2 GPIO controllers, robot description files and moveit_config packages for each robot; optimized in-house by our developers to ensure high performance. 
+
+The documentation in this Jazzy migration checkout targets **ROS 2 Jazzy** on **Ubuntu 24.04 LTS Noble**. The official repository page currently exposes a Humble branch; use the Jazzy checkout or tested Jazzy release tag supplied by the maintainer.
 
 Introducing the next generation of intelligent robots, incorporating advanced solutions technology and “e-F@ctory”, technologies and concepts developed and proven using Mitsubishi Electric’s own production facilities that go beyond basic robotic performance to find ways of reducing the TCO in everything from planning and design through to operation and maintenance. 
 </br>
@@ -35,14 +37,14 @@ MELFA ROS2 Driver consists of six main components: melfa_bringup, melfa_descript
 
 ### __melfa_driver__
 
-- supports [ros2_control](https://control.ros.org/humble/doc/getting_started/getting_started.html).
+- supports [ros2_control](https://control.ros.org/jazzy/doc/getting_started/getting_started.html).
 - provides __real time communication__<sup>1</sup> hardware interface with our CR800/860-R/Q/D robot controllers via __rtexc api__ <sup>2</sup>. 
 - connects to the robot controller via __rtexc api__ to control the robot via __MELFA BASIC VI__<sup>3</sup> __MXT__<sup>4</sup> command. The robot position command, robot state & I/O data are transmitted through this connection. 
 - includes quality of life features built into __rtexc api__ such as user configurable disconnection detection and debugging tools.
 
 ### __melfa_io_controllers__
 
-- supports [ros2_control](https://control.ros.org/humble/doc/getting_started/getting_started.html).
+- supports [ros2_control](https://control.ros.org/jazzy/doc/getting_started/getting_started.html).
 - user configurable io controllers.
 - provides ROS 2 controllers for GPIO control
 
@@ -161,6 +163,7 @@ MELFA ROS2 Driver is designed to interface CR800 robot controllers with the ROS 
 </br>
 
 - [MELFA ROS2 user guide](./doc/melfa_ros2_driver.md) : Usage and Installation of MELFA ROS2.
+- [Testing and validation](./doc/testing.md) : Understand the offline and RT ToolBox3 test pipelines, and use copy/paste prompts to start partial or full tests.
 - [RT ToolBox3 Setup](./doc/rt_toolbox3_setup.md) : Create your first RT ToolBox3 Project File for ROS 2.
 - [RT ToolBox3 Simulator Setup](./doc/rt_sim_setup.md) : Connect to RT ToolBox3 simulator as if it is a real robot.
 - [RT ToolBox3 Real Robot Setup](./doc/rt_real_setup.md): Connect to a MELFA robot.

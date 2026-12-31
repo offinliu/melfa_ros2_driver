@@ -7,7 +7,7 @@ MELFA ROS2 is designed to interface the CR800 robot controller with the ROS 2 so
 
 ## __1. Installation__
 
-This manual is for <u>__ROS 2 Humble__</u> using __rtexc api version 1.0__. For more information regarding __rtexc api__, please refer to [CR750/CR751 Series Controller, CR800 Series Controller Ethernet Function Instruction Manual](https://www.mitsubishielectric.com/fa/download/search.page?mode=manual&kisyu=/robot&q=CR750%2FCR751%20Series%20Controller%2C%20CR800%20Series%20Controller%20Ethernet%20Function%20Instruction%20Manual&sort=0&style=0&lang=2&category1=0&filter_discontinued=0&filter_bundled=0) from [Robot Industrial/Collaborative Robot MELFA Manual](https://www.mitsubishielectric.com/fa/download/search.page?mode=manual&kisyu=/robot).
+This manual is for <u>__ROS 2 Jazzy__</u> on <u>__Ubuntu 24.04 LTS Noble__</u> using __rtexc api version 1.0__. For more information regarding __rtexc api__, please refer to [CR750/CR751 Series Controller, CR800 Series Controller Ethernet Function Instruction Manual](https://www.mitsubishielectric.com/fa/download/search.page?mode=manual&kisyu=/robot&q=CR750%2FCR751%20Series%20Controller%2C%20CR800%20Series%20Controller%20Ethernet%20Function%20Instruction%20Manual&sort=0&style=0&lang=2&category1=0&filter_discontinued=0&filter_bundled=0) from [Robot Industrial/Collaborative Robot MELFA Manual](https://www.mitsubishielectric.com/fa/download/search.page?mode=manual&kisyu=/robot).
 
 ### __Build and Install__
 
@@ -15,24 +15,23 @@ This manual is for <u>__ROS 2 Humble__</u> using __rtexc api version 1.0__. For 
 ```
 mkdir -p ~/melfa_ws/src
 cd ~/melfa_ws/src
-source /opt/ros/humble/setup.bash
+source /opt/ros/jazzy/setup.bash
 ```
-Download [MELFA ROS2 Driver](https://github.com/Mitsubishi-Electric-Asia/melfa_ros2_driver/releases) from the repository and extract it into your working directory.
+Download a tested Jazzy release tag from the [MELFA ROS2 Driver releases](https://github.com/MitsubishiElectric/melfa_ros2_driver/releases) and extract it into your working directory.
 
-Or you can clone the repository
+The official repository page currently exposes a Humble branch. For Jazzy, use the Jazzy checkout/branch or tested Jazzy release tag supplied by the maintainer. Do not use `-b humble`. If the maintainer provided a Jazzy branch in the official repository, clone it with:
 ```
-git clone -b humble https://github.com/Mitsubishi-Electric-Asia/melfa_ros2_driver.git
+git clone -b <jazzy-branch> https://github.com/MitsubishiElectric/melfa_ros2_driver.git
 ```
-However, only the release tag versions are tested and covered by after-sales support.
+Replace `<jazzy-branch>` with the actual branch name. Only tested release tags are covered by after-sales support.
 
 
 2. Install MoveIt Servo and CHOMP
 
 ```
-sudo apt install ros-humble-moveit-chomp-optimizer-adapter
-sudo apt install ros-humble-moveit-planners-chomp
-sudo apt install ros-humble-chomp-motion-planner
-sudo apt install ros-humble-moveit-servo
+sudo apt install ros-jazzy-moveit-planners-chomp
+sudo apt install ros-jazzy-chomp-motion-planner
+sudo apt install ros-jazzy-moveit-servo
 ```
 
 3. Update package dependency sources
@@ -46,7 +45,7 @@ rosdep update
 
 ```
 cd ~/melfa_ws
-rosdep install -r --from-paths . --ignore-src --rosdistro humble -y --skip-keys warehouse_ros_mongo
+rosdep install -r --from-paths . --ignore-src --rosdistro jazzy -y --skip-keys warehouse_ros_mongo
 ```
 
 4. Build the packages
@@ -322,49 +321,27 @@ Launch Servo Keyboard Input [Terminal 3]
 ros2 run melfa_rv7frl_moveit_config servo_keyboard_input
 ```
 
-## 6. Gazebo Fortress
+## 6. Gazebo Harmonic
 
-Some modifications are required for Gazebo-Fortress to launch correctly.
-
-In melfa_description/config/"robot model"_controllers.yaml, swap the commented lines
-
-```yaml
-# example: melfa_description/config/rv7frl_controllers.yaml 
-
-rv7frl_controller:
-  ros__parameters:
-    command_interfaces:
-      - position
-    state_interfaces:
-      - position
-    joints:
-     # - $(var prefix)rv7frl_joint_1
-     # - $(var prefix)rv7frl_joint_2
-     # - $(var prefix)rv7frl_joint_3
-     # - $(var prefix)rv7frl_joint_4
-     # - $(var prefix)rv7frl_joint_5
-     # - $(var prefix)rv7frl_joint_6
-      - rv7frl_joint_1
-      - rv7frl_joint_2
-      - rv7frl_joint_3
-      - rv7frl_joint_4
-      - rv7frl_joint_5
-      - rv7frl_joint_6
-```
-
-Build the melfa_description package
+The Jazzy simulation integration uses ROS-Gazebo packages with Gazebo Harmonic. Install the Jazzy ROS-Gazebo integration and ros2_control Gazebo plugin:
 
 ```
-colcon build --packages-select melfa_description
+sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-ros2-control
 ```
-Launch Gazebo-Fortress with the following command
+
+Source Jazzy and the workspace, then launch the RV-7FRL in Gazebo:
+
 ```
 ros2 launch melfa_bringup rv7frl_control.launch.py use_sim:=true controller_type:="R" 
 ```
-Launch MoveIt2 with the following command
+
+Launch MoveIt with simulated time:
+
 ```
 ros2 launch melfa_rv7frl_moveit_config rv7frl_moveit.launch.py use_sim_time:=true
 ```
+
+The old Gazebo-Fortress YAML line-swapping workaround is not part of the Jazzy/Harmonic workflow. If a Jazzy build still requires a model-specific workaround, stop and report the exact file/lines instead of applying the old Fortress instructions.
 
 ### Other guides:
 - [Home page](./../README.md)

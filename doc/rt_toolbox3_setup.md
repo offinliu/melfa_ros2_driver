@@ -2,6 +2,8 @@
 
 # __RT ToolBox3 Setup__
 
+This project-file guide produces the RT ToolBox3 program used by the **ROS 2 Jazzy** MELFA driver. The ROS 2 distro does not change the RT ToolBox3 project-file or MXT procedure, but the Linux computer must run Jazzy and the workspace must be sourced before launching ROS 2.
+
 The complete RT ToolBox3 manual can be downloaded at [RT ToolBox3/RT ToolBox3 mini User's Manual](https://www.mitsubishielectric.co.jp/fa/download/search.do?mode=manual&kisyu=/robot&q=RT%20Toolbox3&sort=0&style=0&lang=2&category1=0&filter_readme=0&filter_discontinued=0&filter_bundled=0) from [Robot Industrial/Collaborative Robot MELFA Manual](https://www.mitsubishielectric.co.jp/fa/download/search.do?mode=manual&kisyu=/robot). MELFA ROS2 Driver is developed using the __Real Time External Control__ function. For more information, refer to [Ethernet Function Instruction Manual](https://www.mitsubishielectric.co.jp/fa/download/search.do?mode=manual&kisyu=/robot&q=Ethernet%20Function%20Instruction%20Manual&sort=0&style=0&lang=2&category1=0&filter_readme=0&filter_discontinued=0&filter_bundled=0) from [Robot Industrial/Collaborative Robot MELFA Manual](https://www.mitsubishielectric.co.jp/fa/download/search.do?mode=manual&kisyu=/robot)This chapter will cover the basics of project file creation, setting up a robot in simulation and connecting to a physical robot in the context of operating MELFA ROS2.
 
 If you have completed this guide, please take a look at [real robot setup](./rt_real_setup.md) or [RT ToolBox3 simulator setup](./rt_sim_setup.md). 

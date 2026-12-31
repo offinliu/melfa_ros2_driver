@@ -9,7 +9,7 @@ This section will guide you to establish a UDP/IP connection between your ROS 2 
 Sections:
 
 1. __Verifying Local IP Address on Windows__
-2. __Verifying Local IP Address on Ubuntu 22.04LTS__
+2. __Verifying Local IP Address on Ubuntu 24.04LTS__
 3. __ROS 2 Connection to Simulator__
 
 ## __1. Verify Local IP Address on Windows__
@@ -64,9 +64,9 @@ End
 
 </br>
 
-## __2. Verifying Local IP address on Ubuntu 22.04LTS__
+## __2. Verifying Local IP address on Ubuntu 24.04LTS__
 
-This section will guide you to find your local IP address on your Ubuntu 22.04LTS device. The process is similar on other Ubuntu versions.
+This section will guide you to find your local IP address on your Ubuntu 24.04LTS device. The process is similar on other Ubuntu versions.
 
 1. Go to __Settings__ &rArr; __Network__ &rArr; __Wired (+)__ to create a new ethernet profile. Under __IPv4 Method__, select __Manual__ and input your preferred IP address for your Linux computer.
 </br>
