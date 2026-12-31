@@ -37,8 +37,9 @@ files; never edit the index by hand.
 
 ## Shared-domain runtime rule
 
-All offline runtime and RT ToolBox3 runtime stages use `ROS_DOMAIN_ID=22`.
+Offline runtime stages use `OFFLINE_DOMAIN`; RT ToolBox3 runtime stages use
+`RT_DOMAIN`. Both values come from `setup/local.env`.
 Before every runtime stage, close ROS/robot terminals, run `wsl.exe --shutdown`
 from Windows PowerShell, restart WSL, verify `ros2 node list` is empty on
-domain 22, and run the stage in a separate Windows PowerShell call. Never chain
-runtime stages in one WSL shell.
+the configured domain, and run the stage in a separate Windows PowerShell call.
+Never chain runtime stages in one WSL shell.

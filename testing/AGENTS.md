@@ -33,7 +33,8 @@ Nothing moves to the next stage until the last one's `check.md` starts with `pas
 
 ## Mandatory shared-domain runtime protocol
 
-All offline runtime tests and RT ToolBox3 tests use `ROS_DOMAIN_ID=22`.
+Offline runtime tests use `OFFLINE_DOMAIN`; RT ToolBox3 runtime tests use
+`RT_DOMAIN`. Both values come from `setup/local.env`.
 Before every runtime stage (`offline/03_mock`, `offline/04_gazebo`,
 `rt-toolbox3/02_single-robot`, `rt-toolbox3/03_gpio`,
 `rt-toolbox3/04_multi-robot`):
@@ -42,15 +43,15 @@ Before every runtime stage (`offline/03_mock`, `offline/04_gazebo`,
 2. Close every Windows terminal running ROS, MoveIt, RViz, `ros2 topic`,
    `ros2 service`, or robot launch commands.
 3. From Windows PowerShell, run `wsl.exe --shutdown`.
-4. Start WSL and verify the shared domain is empty:
-   `wsl.exe -d Ubuntu-24.04 -- bash -lc "source /opt/ros/jazzy/setup.bash; export ROS_DOMAIN_ID=22; ros2 node list"`
+4. Start WSL and verify the configured domain is empty:
+   `wsl.exe -d <WSL_DISTRO> -- bash -lc "source /opt/ros/jazzy/setup.bash; export ROS_DOMAIN_ID=<configured-domain>; ros2 node list"`
 5. The node list must be empty. If it is not empty, stop and ask the user to
    close the remaining ROS terminal/process. Do not proceed.
 6. Run each runtime stage in a separate Windows PowerShell call.
 7. Never chain runtime stages in one WSL shell.
 
 The stage scripts also refuse to start a runtime stage if `ros2 node list`
-returns any nodes on domain 22. `in_wsl.sh` shuts down WSL before runtime
+returns any nodes on the configured domain. `in_wsl.sh` shuts down WSL before runtime
 scripts when invoked from Windows Git Bash, but this automatic shutdown does
 not apply when `in_wsl.sh` is invoked inside WSL. Follow the manual protocol
 for every Windows PowerShell/WSL call.

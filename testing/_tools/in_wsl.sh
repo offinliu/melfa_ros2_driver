@@ -18,7 +18,7 @@ if [ -z "${WSL_DISTRO_NAME:-}" ]; then
   done
   case "$SCRIPT" in
     mock.py|gazebo.py|rt_single.py|rt_gpio.py|rt_multi.py)
-      # Runtime stages share ROS_DOMAIN_ID=22. A clean WSL shutdown removes
+      # Runtime stages use OFFLINE_DOMAIN or RT_DOMAIN. A clean WSL shutdown removes
       # controller managers, robot_description publishers and manual ROS nodes.
       wsl.exe --shutdown
       ;;
