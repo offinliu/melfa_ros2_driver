@@ -155,12 +155,19 @@ ping 192.168.3.20
 
 ## __5. ROS 2 Connection to Real Robot__
 
+In a new terminal, source Jazzy and the built workspace:
+
+```
+source /opt/ros/jazzy/setup.bash
+source ~/melfa_ws/install/setup.bash
+```
+
 Assuming that ping is successful, you are now ready to connect your robot. Connect your Linux machine to the robot via ethernet cable. For connection guide, refer to [CR750/CR751 Series Controller, CR800 Series Controller Ethernet Function Instruction Manual](https://www.mitsubishielectric.com/fa/download/search.page?mode=manual&kisyu=/robot&q=CR750%2FCR751%20Series%20Controller%2C%20CR800%20Series%20Controller%20Ethernet%20Function%20Instruction%20Manual&sort=0&style=0&lang=2&category1=0&filter_discontinued=0&filter_bundled=0) from [Robot Industrial/Collaborative Robot MELFA Manual](https://www.mitsubishielectric.com/fa/download/search.page?mode=manual&kisyu=/robot). For the purpose of this tutorial, run the following command in the terminal. 
 
 1. This command will launch the bringup launch file for RV7FRL robot using the CR800-R robot controller. [Terminal 1]
 
 ~~~
-ros2 launch melfa_bringup rv7frl_control.launch.py use_fake_hardware:=false controller_type:="R" robot_ip:=192.168.3.100
+ros2 launch melfa_bringup melfa_control.launch.py robot_model:=rv7frl use_fake_hardware:=false controller_type:=R robot_ip:=192.168.3.100
 ~~~
 
 </br>

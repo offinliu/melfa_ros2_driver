@@ -84,18 +84,25 @@ ping 192.168.3.150
 
 ## __3. ROS 2 Connection to Simulator__
 
+In a new terminal, source Jazzy and the built workspace:
+
+```
+source /opt/ros/jazzy/setup.bash
+source ~/melfa_ws/install/setup.bash
+```
+
 1. Assuming that ping is successful, you are now ready to connect your RT ToolBox3 simulator as if it is a _real_ robot. For the purpose of this tutorial, run the following command in the terminal. This command will launch the bringup launch file for RV7FRL robot using the CR800-R robot controller.
 
 The command argument "packet_lost_log:=0" turns off the warning message for packet losses. It is highly recommended to NOT turn it off when connecting to a real robot. However, connecting to a simulation is fine.
 
 ~~~
-ros2 launch melfa_bringup rv7frl_control.launch.py use_fake_hardware:=false controller_type:="R" robot_ip:=192.168.3.100 packet_lost_log:=0
+ros2 launch melfa_bringup melfa_control.launch.py robot_model:=rv7frl use_fake_hardware:=false controller_type:=R robot_ip:=192.168.3.100 packet_lost_log:=0
 ~~~
 
  To launch MoveIt Servo use the following command instead
 
 ~~~
-ros2 launch melfa_bringup rv7frl_control.launch.py use_fake_hardware:=false controller_type:="R" robot_ip:=192.168.3.100 packet_lost_log:=0 launch_servo:=true
+ros2 launch melfa_bringup melfa_control.launch.py robot_model:=rv7frl use_fake_hardware:=false controller_type:=R robot_ip:=192.168.3.100 packet_lost_log:=0 launch_servo:=true
 ~~~
 
 </br>

@@ -82,7 +82,8 @@ For optional checks, a positive or negative observation is recorded separately f
 
 ## Runtime isolation
 
-All offline runtime stages and RT ToolBox3 runtime stages use `ROS_DOMAIN_ID=22`.
+Offline runtime stages use `OFFLINE_DOMAIN`; RT ToolBox3 runtime stages use
+`RT_DOMAIN`. Both values come from `testing/setup/local.env`.
 
 Before every runtime stage:
 
@@ -92,7 +93,7 @@ Before every runtime stage:
 4. Verify the domain is empty:
 
 ```
-wsl.exe -d Ubuntu-24.04 -- bash -lc "source /opt/ros/jazzy/setup.bash; export ROS_DOMAIN_ID=22; ros2 node list"
+wsl.exe -d <WSL_DISTRO> -- bash -lc "source /opt/ros/jazzy/setup.bash; export ROS_DOMAIN_ID=<configured-domain>; ros2 node list"
 ```
 
 5. The node list must be empty.
@@ -119,6 +120,19 @@ For RT ToolBox3 tests, also configure:
 - Two simulator instances/ports for the multi-robot stage
 
 Use [`testing/setup/questionnaire.md`](../testing/setup/questionnaire.md) for the one-time setup questions.
+
+## First-time setup
+
+Before using a prompt template:
+
+1. Copy `testing/setup/local.env.example` to `testing/setup/local.env`.
+2. Set `WSL_DISTRO` to the WSL distro containing ROS 2 Jazzy.
+3. Set `WS` to the colcon workspace.
+4. Confirm `WS/src/melfa_ros2_driver` links to this repository.
+5. Set `OFFLINE_DOMAIN` and `RT_DOMAIN` to unused ROS domains.
+6. For RT ToolBox3 tests, set `RT_ENABLED=true` and configure host, ports, models, controller types, and IO config.
+
+The test scripts read the configured domains from `local.env`. Use the pipeline's configured domain for manual node-list checks.
 
 ## Partial tests
 
@@ -176,10 +190,12 @@ Use the melfa_ros2_driver test workspace.
 Run a partial [offline or rt-toolbox3] pipeline for the current checkout,
 starting at stage 01 and stopping after:
 [stage name]
+- Existing run: [run folder, or “start a new run”]
 
 Read testing/AGENTS.md and testing/CONTEXT.md. Run stages in order and
 stop at the first stage whose check.md does not start with “pass”.
-For runtime stages, follow the shared-domain isolation protocol.
+For runtime stages, follow the configured OFFLINE_DOMAIN or RT_DOMAIN
+isolation protocol.
 For required person checks, ask me and wait.
 Do not continue after a failure or blocker.
 End with the run folder and a verdict for every completed stage.
@@ -199,14 +215,38 @@ Run the full test for the current checkout:
 
 Read testing/AGENTS.md and testing/CONTEXT.md before starting.
 Stop at the first failure or blocker. Do not loosen thresholds or fix code.
-For runtime stages, follow the ROS_DOMAIN_ID=22 shutdown/restart/node-list
-protocol and run each stage separately.
+For runtime stages, follow the configured OFFLINE_DOMAIN or RT_DOMAIN
+shutdown/restart/node-list protocol and run each stage separately.
 For required person checks, ask me and wait.
 For optional visual checks, ask me whether I want to perform them.
 If RT_ENABLED=false, RT ToolBox3 is unavailable, or simulator setup is
 missing, report the RT pipeline as blocked and do not claim a pass.
 End with the offline run folder, RT run folder if created, stage verdicts,
 and relevant report/log paths.
+```
+
+The RT pipeline requires a passing `01_build` for the same commit. A full offline pass is sufficient, but a separate RT run can use any existing offline run whose `01_build/check.md` starts with `pass`.
+
+## Report examples
+
+A passing stage gate starts with `pass`:
+
+```text
+pass: all checks passed
+```
+
+A required person check remains a waiting failure until confirmed:
+
+```text
+fail: waiting for person check (confirm the simulated arm moved...)
+```
+
+A failed automated check is explained in `report.md` and the stage log:
+
+```text
+fail: controller startup
+report.md: controller_manager did not become available
+logs/: launch and controller-manager output
 ```
 
 ## Where to read more
